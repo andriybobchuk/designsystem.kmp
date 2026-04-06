@@ -1,0 +1,151 @@
+package com.andriybobchuk.core.designsystem.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.andriybobchuk.core.designsystem.AppDesignSystem
+
+enum class ButtonVariant { PRIMARY, SECONDARY, TERTIARY, DESTRUCTIVE, TONAL }
+enum class ButtonSize { SMALL, MEDIUM, LARGE }
+
+@Composable
+fun AppButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    variant: ButtonVariant = ButtonVariant.PRIMARY,
+    size: ButtonSize = ButtonSize.MEDIUM,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    icon: ImageVector? = null,
+    iconPainter: Painter? = null,
+    fullWidth: Boolean = false
+) {
+    val buttonModifier = if (fullWidth) modifier.fillMaxWidth() else modifier
+    val height = when (size) {
+        ButtonSize.SMALL -> AppDesignSystem.ComponentHeight.buttonSmall
+        ButtonSize.MEDIUM -> AppDesignSystem.ComponentHeight.button
+        ButtonSize.LARGE -> AppDesignSystem.ComponentHeight.buttonLarge
+    }
+    val contentPadding = when (size) {
+        ButtonSize.SMALL -> PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+        ButtonSize.MEDIUM -> PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+        ButtonSize.LARGE -> PaddingValues(horizontal = 24.dp, vertical = 16.dp)
+    }
+    val textStyle = when (size) {
+        ButtonSize.SMALL -> MaterialTheme.typography.labelMedium
+        ButtonSize.MEDIUM -> MaterialTheme.typography.labelLarge
+        ButtonSize.LARGE -> MaterialTheme.typography.titleSmall
+    }
+
+    when (variant) {
+        ButtonVariant.PRIMARY -> Button(
+            onClick = onClick, modifier = buttonModifier.height(height), enabled = enabled && !loading,
+            shape = AppDesignSystem.Shapes.button,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant, disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+            contentPadding = contentPadding
+        ) { AppButtonContent(text, icon, iconPainter, loading, textStyle, size) }
+
+        ButtonVariant.SECONDARY -> OutlinedButton(
+            onClick = onClick, modifier = buttonModifier.height(height), enabled = enabled && !loading,
+            shape = AppDesignSystem.Shapes.button,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground, disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            border = BorderStroke(1.dp, if (enabled && !loading) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant),
+            contentPadding = contentPadding
+        ) { AppButtonContent(text, icon, iconPainter, loading, textStyle, size) }
+
+        ButtonVariant.TERTIARY -> TextButton(
+            onClick = onClick, modifier = buttonModifier.height(height), enabled = enabled && !loading,
+            shape = AppDesignSystem.Shapes.button,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onBackground, disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            contentPadding = contentPadding
+        ) { AppButtonContent(text, icon, iconPainter, loading, textStyle, size) }
+
+        ButtonVariant.DESTRUCTIVE -> Button(
+            onClick = onClick, modifier = buttonModifier.height(height), enabled = enabled && !loading,
+            shape = AppDesignSystem.Shapes.button,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant, disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+            contentPadding = contentPadding
+        ) { AppButtonContent(text, icon, iconPainter, loading, textStyle, size) }
+
+        ButtonVariant.TONAL -> Button(
+            onClick = onClick, modifier = buttonModifier.height(height), enabled = enabled && !loading,
+            shape = AppDesignSystem.Shapes.button,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+            contentPadding = contentPadding
+        ) { AppButtonContent(text, icon, iconPainter, loading, textStyle, size) }
+    }
+}
+
+@Composable
+private fun AppButtonContent(
+    text: String, icon: ImageVector?, iconPainter: Painter?, loading: Boolean,
+    textStyle: androidx.compose.ui.text.TextStyle, size: ButtonSize
+) {
+    val iconSize = when (size) { ButtonSize.SMALL -> 14.dp; ButtonSize.MEDIUM -> 16.dp; ButtonSize.LARGE -> 20.dp }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (loading) {
+            CircularProgressIndicator(modifier = Modifier.size(iconSize), color = LocalContentColor.current, strokeWidth = 2.dp)
+        } else {
+            if (icon != null) { Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(iconSize)); Spacer(Modifier.width(8.dp)) }
+            else if (iconPainter != null) { Icon(painter = iconPainter, contentDescription = null, modifier = Modifier.size(iconSize)); Spacer(Modifier.width(8.dp)) }
+            Text(text = text, style = textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+fun AppFab(onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, text: String? = null, extended: Boolean = false) {
+    if (extended && text != null) {
+        androidx.compose.material3.ExtendedFloatingActionButton(onClick = onClick, modifier = modifier, shape = AppDesignSystem.Shapes.large, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+            if (icon != null) { Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(8.dp)) }
+            Text(text = text, style = MaterialTheme.typography.labelLarge)
+        }
+    } else {
+        androidx.compose.material3.FloatingActionButton(onClick = onClick, modifier = modifier, shape = AppDesignSystem.Shapes.large, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+            if (icon != null) Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+@Composable
+fun AppIconButton(onClick: () -> Unit, icon: ImageVector, modifier: Modifier = Modifier, enabled: Boolean = true, contentDescription: String? = null, tint: Color = LocalContentColor.current) {
+    androidx.compose.material3.IconButton(onClick = onClick, modifier = modifier.defaultMinSize(AppDesignSystem.IconSize.touchTarget, AppDesignSystem.IconSize.touchTarget), enabled = enabled) {
+        Icon(imageVector = icon, contentDescription = contentDescription, modifier = Modifier.size(AppDesignSystem.IconSize.medium), tint = if (enabled) tint else MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
